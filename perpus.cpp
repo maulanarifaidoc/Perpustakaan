@@ -14,13 +14,12 @@ struct tabel {
 
 // Fungsi untuk mencetak daftar pilihan menu
 void pilihanMenu() {
-    cout << "Selamat datang di perpustakaan sekolah!" << endl;
-    cout << "Pilihan menu:" << endl;
-    cout << "1. Lihat tabel (T)" << endl;
-    cout << "2. Lihat pinjaman saya (S)" << endl;
-    cout << "3. Pinjam buku (P)" << endl;
-    cout << "4. Kembalikan buku (K)" << endl;
-    cout << "5. Keluar (L)" << endl;
+    cout << "\nPilihan menu:" << endl;
+    cout << "\t1. Lihat tabel (T)" << endl;
+    cout << "\t2. Lihat pinjaman saya (S)" << endl;
+    cout << "\t3. Pinjam buku (P)" << endl;
+    cout << "\t4. Kembalikan buku (K)" << endl;
+    cout << "\t5. Keluar (L)" << endl;
 }
 
 // Fungsi untuk mencetak daftar buku
@@ -109,6 +108,7 @@ void kembalikanBuku(vector<tabel>& dataBuku, vector<tabel>& pinjamanSaya) {
 }
 
 int main() {
+    cout << "Selamat datang di perpustakaan sekolah!" << endl;
     vector<tabel> dataBuku = {
         {1, "judul1", "pengarang1", "penerbit1", true},
         {2, "judul2", "pengarang2", "penerbit2", false},
