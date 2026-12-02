@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
-#include <cctype> // Diperlukan untuk fungsi toupper()
+#include <cctype>
+#include <algorithm>
 using namespace std;
 
 struct tabel {
@@ -8,63 +9,149 @@ struct tabel {
     string judul;
     string pengarang;
     string penerbit;
-    int tersedia;
+    bool status;
 };
 
+// Fungsi untuk mencetak daftar pilihan menu
 void pilihanMenu() {
+    cout << "Selamat datang di perpustakaan sekolah!" << endl;
     cout << "Pilihan menu:" << endl;
     cout << "1. Lihat tabel (T)" << endl;
     cout << "2. Lihat pinjaman saya (S)" << endl;
     cout << "3. Pinjam buku (P)" << endl;
     cout << "4. Kembalikan buku (K)" << endl;
+    cout << "5. Keluar (L)" << endl;
 }
 
-void pilihT() {
-    vector<tabel> dataBuku = {
-        {1, "Nusantara", "Adit ", "CT Pustaka", 2},
-        {2, "Batuhitam", "Bagus", "Gemilang  ", 3},
-        {3, "Lenteraem", "Ahmad", "Lestari   ", 1}
-    };
-    
-    cout << "\nDAFTAR BUKU PERPUSTAKAAN" << endl;
+// Fungsi untuk mencetak daftar buku
+void pilihT(const vector<tabel>& dataBuku) {
+    cout << "Daftar buku" << endl;
+    cout << "ID | Judul        | Pengarang      | Penerbit   | Status" << endl;
+    cout << "------------------------------------------------------------------" << endl;
     for (const tabel& x : dataBuku) {
-        cout << x.id << " | " << x.judul << "  | " << x.pengarang << " | " << x.penerbit << " | " << x.tersedia << endl;
+        cout << x.id << "  | " << x.judul << "       | " << x.pengarang << "     | " << x.penerbit << "  | " << x.status << endl;
+    }
+}
+
+// Fungsi untuk mencetak buku yang sedang dipinjam
+void pilihS(const vector<tabel>& pinjamanSaya) {
+    cout << "Daftar Buku Yang Sedang Dipinjam" << endl;
+    if (pinjamanSaya.empty()) {
+        cout << "Tidak ada buku yang sedang dipinjam." << endl;
+    } else {
+        cout << "Sedang meminjam buku: " ;
+        for (const tabel& x : pinjamanSaya) {
+            cout << x.id << ", ";
+        }
+        cout << endl;
+    }
+}
+
+void pinjamBuku(vector<tabel>& dataBuku, vector<tabel>& pinjamanSaya) {
+    if (pinjamanSaya.size() >= 2) {
+        cout << "Anda sudah meminjam 2 buku, tidak bisa meminjam lagi" << endl;
+        return;
+    }
+
+    int idCari;
+    cout << "Tulis id buku yang ingin dipinjam: ";
+    cin >> idCari;
+
+    bool ditemukan = false;
+    for (auto& buku : dataBuku) {
+        if (buku.id == idCari) {
+            ditemukan = true;
+            if (buku.status == false) {
+                cout << "Buku tidak tersedia untuk dipinjam." << endl;
+            } else {
+                buku.status = false;
+                pinjamanSaya.push_back(buku);
+                cout << "Mohon maaf buku sedang dipinjam" << endl;
+            }
+            break;
+        }
+    }
+
+    if (!ditemukan) {
+        cout << "ID buku tidak tersedia dalam daftar" << endl;
+    }
+}
+
+void kembalikanBuku(vector<tabel>& dataBuku, vector<tabel>& pinjamanSaya) {
+    if (pinjamanSaya.empty()) {
+        cout << "Anda tidak memiliki pinjaman buku untuk dikembalikan." << endl;
+        return;
+    }
+
+    int idCari;
+    cout << "Masukkan id buku yang akan dikembalikan: ";
+    cin >> idCari;
+
+    bool ditemukan = false;
+    for (auto it = pinjamanSaya.begin(); it != pinjamanSaya.end(); ++it) {
+        if (it->id == idCari) {
+            ditemukan = true;
+            for (auto& buku : dataBuku) {
+                if (buku.id == idCari) {
+                    buku.status = true;
+                    break;
+                }
+            }
+            pinjamanSaya.erase(it);
+            cout << "anda telah berhasil mengembalikan buku" << endl;
+            break;
+        }
+    }
+
+    if (!ditemukan) {
+        cout << "ID buku tidak ditemukan dalam daftar pinjaman Anda." << endl;
     }
 }
 
 int main() {
+    vector<tabel> dataBuku = {
+        {1, "judul1", "pengarang1", "penerbit1", true},
+        {2, "judul2", "pengarang2", "penerbit2", false},
+        {3, "judul3", "pengarang3", "penerbit3", true},
+        {4, "judul4", "pengarang4", "penerbit4", false}
+    };
+
+    vector<tabel> pinjamanSaya;
+    for (const tabel& p : dataBuku) {
+        if (p.status == false) {
+            pinjamanSaya.push_back(p);
+        }
+    }
+    
     char p;
-    cout << "Selamat datang di perpustakaan sekolah!" << endl;
+
     do {
         pilihanMenu();
         cout << "Your input: ";
         cin >> p;
         p = toupper(p);
 
-        switch (p)
-        {
-        case 'T':
-            pilihT();
-            break;
-        case 'S':
-            cout << "Fitur lihat pinjaman belum tersedia." << endl;
-            break;
-        case 'P':
-            cout << "Fitur pinjam buku belum tersedia." << endl;
-            break;
-        case 'K':
-            cout << "Fitur kembalikan buku belum tersedia." << endl;
-            break;
-        case 'L':
-            cout << "Terima kasih telah berkunjung!" << endl;
-            break;
-        default:
-            cout << "Pilihan tidak valid. Silakan coba lagi." << endl;
-            break;
+        switch (p) {
+            case 'T':
+                pilihT(dataBuku);
+                break;
+            case 'S':
+                pilihS(pinjamanSaya);
+                break;
+            case 'P':
+                pinjamBuku(dataBuku, pinjamanSaya);
+                break;
+            case 'K':
+                kembalikanBuku(dataBuku, pinjamanSaya);
+                break;
+            case 'L':
+                cout << "Program ditutup, terima kasih" << endl;
+                break;
+            default:
+                cout << "Invalid input, sistem menampilkan pilihan menu" << endl;
+                break;
         }
-
-        cout << endl;
-    } while (p != 'L'); 
+    } while (p != 'L');
 
     return 0;
 }
